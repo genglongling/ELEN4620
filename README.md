@@ -11,7 +11,7 @@ z = \begin{bmatrix} S_1 \\ \vdots \\ S_H \end{bmatrix} \in \mathbb{R}^{n}, \qqua
 $$
 
 In the main experiment $H=20$, $d_s=2$, and $n=40$.
-Each of the unconstrained positions is observed with independent Gaussian noise with standard deviation $\sigma=0.035$.
+We assume each of the unconstrained positions is observed with independent Gaussian noise with standard deviation $\sigma = 0.035$.
 
 $$
 S_t^{\mathrm{obs}} = S_t^{\star} + \varepsilon_t, \quad \varepsilon_t \sim \mathcal{N}(0,\sigma^2 I), \quad t=1,\ldots,H . \tag{2}
@@ -21,9 +21,9 @@ Write $s^{\mathrm{obs}}\in\mathbb{R}^{n}$ for the stack of these vectors.
 The Gaussian model only explains how the observations are generated.
 Every solver below treats $s^{\mathrm{obs}}$ as a fixed vector.
 
-The cost encourages $z$ to be close to the observations and to take small steps.
-Let $D\in\mathbb{R}^{n\times n}$ be the block first-difference matrix with $(Dz)_1=S_1$ and $(Dz)_t=S_t-S_{t-1}$ for $t\ge 2$, and $b_{\mathrm{diff}}=(S_0^{\star},0,\ldots,0)$.
-Then $Dz-b_{\mathrm{diff}}$ is a collection of steps starting from the given initial step.
+The cost encourages the state vector $z$ to be close to the measurements and to change smoothly.
+Let $D$ be the $n \times n$ block difference matrix with $(Dz)_1 = S_1$ and $(Dz)_t = S_t - S_{t-1}$ for $t \ge 2$, with $b_{\mathrm{diff}} = (S_0^{\star}, 0, ..., 0)$.
+$Dz - b_{\mathrm{diff}}$ is then the series of steps beginning with the initial step.
 With weight $\gamma>0$,
 
 $$
@@ -36,7 +36,7 @@ $$
 A = \begin{bmatrix} I_n \\ \sqrt{\gamma}\, D \end{bmatrix}, \qquad b = \begin{bmatrix} s^{\mathrm{obs}} \\ \sqrt{\gamma}\, b_{\mathrm{diff}} \end{bmatrix}. \tag{4}
 $$
 
-The identity block in $A$ is used to establish that the Hessian of $A$ is positive definite. $A$ is of full column rank for all $\gamma\ge 0$.
+The identity block in $A$ shows that the Hessian of $A$ is positive definite. $A$ has full column rank for all $\gamma \ge 0$.
 
 $$
 H_{\mathrm{n}} = 2A^{\mathsf T}A \tag{5}
@@ -48,18 +48,18 @@ The experiments use $\gamma=1$.
 The equalities restore a subset of the clean steps.
 Let $\Delta^{\star}$ stack $S_1^{\star}-S_0^{\star},\ldots,S_H^{\star}-S_{H-1}^{\star}$.
 With stride $k=2$ the constrained indices are $\mathcal{T}=\{0,2,\ldots,H-2\}$.
-If $E$ has $d_s$ rows with indices in $\mathcal{T}$, then the condition on $E$ is
+If $E$ has $d_s$ rows with indices in $\mathcal{T}$, then the constraint on $E$ is
 
 $$
 Cz = d, \qquad C = ED, \qquad d = E(b_{\mathrm{diff}} + \Delta^{\star}). \tag{6}
 $$
 
 For the reported size this is $p=20$ equalities.
-$D$ has block triangular form with the identity matrices on the diagonal. Thus, any set of block rows of $D$ is linearly independent.
+$D$ is in block triangular form, with identity matrices on the diagonal. Thus, block rows of $D$ are linearly independent.
 Thus $C$ has full row rank.
-Since $z_{\mathrm{true}}$ is a solution to the equations, the feasible set is a nonempty affine subspace of dimension $n-p$.
+Because $z_{true}$ satisfies the equations, the set of feasible solutions is an affine subspace of dimension $n-p$.
 
-> **Proposition 1.** Under the assumptions above, (3)–(6) has a unique minimizer.
+> Proposition 1: Given the assumptions above, there exists a unique solution to (3)–(6).
 
 ### Data and setup
 
@@ -67,15 +67,15 @@ Figure 1 shows the four sources.
 Each benchmark window uses the two position coordinates only.
 None of the series was sampled from a generative model.
 
-**Paraboline** consists of 21 samples taken during $t=0$ to $t=0.667\,\mathrm{s}$ along a ballistic path starting from $S_0^{\star}=(0.0043,0.0087)$.
-The other 20 trials only vary by observation noise in measuring this path.
-**PointMaze** uses the first 21 steps of the first 20 completed paths in `pointmaze-medium-stitch-terminal-v0-val.npz` [Fu et al., 2020].
-**PushT** uses the first 21 steps of the first 20 paths in `aliberts/pusht` [Chi et al., 2023].
+Paraboline consists of 21 samples from $t = 0$ to $t = 0.667\,\mathrm{s}$ on a ballistic trajectory starting from $S_0^{\star}=(0.0043,0.0087)$.
+The remaining 20 trials differ from this only in measurement noise.
+PointMaze uses the first 21 steps of the first 20 completed paths in pointmaze-medium-stitch-terminal-v0-val.npz [Fu et al., 2020].
+PushT uses the first 21 steps of the first 20 paths in aliberts/pusht [Chi et al., 2023].
 Its coordinates are of order $10^{2}$.
-**Wall** is the explicit family, for $t\in\{0,1/H,\ldots,1\}$ and window index $i$, $x=2t$, $y=(0.85+0.12\sin(0.7 i))\sin(\pi t)+0.15 t$, drawn so that the curve passes the gap at $x=1$.
+Wall is the function family, for $t\in\{0,1/H,\ldots,1\}$ and window $i$, $x=2t$, $y=(0.85+0.12\sin(0.7 i))\sin(\pi t)+0.15 t$, such that the curve passes the gap at $x=1$.
 
 ### Results
-**Table 1: Relative solution error** $\|z-z^{\star}\|_2/\|z^{\star}\|_2$, mean of 20 trials. A1 is the reference, so its entry is 0.
+Table 1 shows relative solution errors $\|z-z^{\star}\|_2/\|z^{\star}\|_2$ (mean of 20 trials). A1 is the reference method, so its error is 0.
 
 | Group | Solver | Paraboline | PointMaze | PushT | Wall |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -91,7 +91,7 @@ Its coordinates are of order $10^{2}$.
 | C | C2 ADMM | 5.3e-8 | 1.5e-8 | 3.4e-10 | 9.2e-8 |
 | C | C3 FISTA | 2.6e-9 | 8.0e-10 | 7.2e-12 | 2.7e-9 |
 
-**Table 2: Mean runtime (ms)** over 20 trials at H=20. Direct methods use one iteration. SLSQP uses 14–18, OSQP uses 75 except on PushT (109), and Group C uses 121–225.
+Table 2: Average runtime (ms) of 20 trials with H=20. Methods in Group A use a single iteration. SLSQP uses 14–18 iterations, OSQP uses 75 iterations except on PushT (109), and methods in Group C use 121–225 iterations.
 
 | Group | Solver | Para. | Maze | PushT | Wall |
 | :--- | :--- | ---: | ---: | ---: | ---: |
